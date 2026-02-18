@@ -5,7 +5,16 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": [
+        "NEXT_PUBLIC_DRUPAL_BASE_URL",
+        "DRUPAL_SITE_ID",
+        "DRUPAL_CLIENT_ID",
+        "DRUPAL_CLIENT_SECRET",
+        "DRUPAL_FRONT_PAGE",
+        "DRUPAL_REVALIDATE_SECRET",
+        "NEXT_IMAGE_DOMAIN"
+      ]
     },
     "lint": {
       "dependsOn": ["^lint"]
