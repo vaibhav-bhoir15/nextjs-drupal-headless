@@ -1,52 +1,95 @@
 import { drupal } from "@/lib/drupal"
-import { getArticlesParams, getSiteFilterParams } from "@/lib/get-params"
+import { getArticlesParams, getSiteFilter } from "@/lib/get-params"
+import { mockArticles, mockHomepage } from "@/lib/mock-data"
+import { DrupalJsonApiParams } from "drupal-jsonapi-params"
 import type { DrupalNode } from "next-drupal"
 import Link from "next/link"
 
 /**
  * Homepage
  * Fetches and displays the front page or latest articles from Drupal
+ * Uses mock data when USE_MOCK_DATA=true
  */
 export default async function Page() {
+  const useMockData = process.env.USE_MOCK_DATA === "true"
+
   try {
-    // Try to fetch the front page from Drupal
-    const frontPage = await drupal.getResourceByPath<DrupalNode>(
-      process.env.DRUPAL_FRONT_PAGE || "/home",
-      {
-        params: {
-          filter: getSiteFilterParams().filter,
-        },
-      }
-    ).catch(() => null)
+    let frontPage: DrupalNode | null = null
+    let articles: DrupalNode[] = []
+
+    if (useMockData) {
+      // Use mock data
+      frontPage = mockHomepage as DrupalNode
+      articles = mockArticles as DrupalNode[]
+    } else {
+      // Fetch from Drupal
+      // Fetch all pages for this site and find the home page
+      const homePageParams = new DrupalJsonApiParams()
+      homePageParams
+        .addFilter(...getSiteFilter())
+        .addFilter("status", "1")
+        .addFields("node--page", ["title", "body", "path"])
+      
+      const homePages = await drupal
+        .getResourceCollection<DrupalNode[]>("node--page", {
+          params: homePageParams.getQueryObject(),
+        })
+        .catch(() => [])
+      
+      // Find the page with /home alias
+      const homePath = process.env.DRUPAL_FRONT_PAGE || "/home"
+      frontPage = homePages.find(page => page.path?.alias === homePath) ?? null
+
+      articles = await drupal.getResourceCollection<DrupalNode[]>(
+        "node--article",
+        {
+          params: getArticlesParams(0, 6),
+        }
+      ).catch(() => [])
+    }
 
     // If front page exists, render it
     if (frontPage) {
       return (
         <main className="container mx-auto px-4 py-8">
+          {useMockData && (
+            <div className="mb-6 bg-yellow-50 border-l-4 border-yellow-400 p-4">
+              <p className="text-sm text-yellow-700">
+                <strong>🎨 Mock Data Mode:</strong> You&apos;re viewing sample content. Set USE_MOCK_DATA=false when Drupal is ready.
+              </p>
+            </div>
+          )}
           <h1 className="text-4xl font-bold mb-8">{frontPage.title}</h1>
           {frontPage.body?.processed && (
             <div
-              className="prose prose-lg max-w-none"
+              className="prose prose-lg max-w-none mb-8"
               dangerouslySetInnerHTML={{ __html: frontPage.body.processed }}
             />
           )}
+          <div className="mt-8">
+            <Link
+              href="/articles"
+              className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              View All Articles →
+            </Link>
+          </div>
         </main>
       )
     }
 
-    // Otherwise, show latest articles
-    const articles = await drupal.getResourceCollection<DrupalNode[]>(
-      "node--article",
-      {
-        params: getArticlesParams(0, 6),
-      }
-    ).catch(() => [])
-
     return (
       <main className="container mx-auto px-4 py-8">
+        {useMockData && (
+          <div className="mb-6 bg-yellow-50 border-l-4 border-yellow-400 p-4">
+            <p className="text-sm text-yellow-700">
+              <strong>🎨 Mock Data Mode:</strong> You&apos;re viewing sample content. Set USE_MOCK_DATA=false when Drupal is ready.
+            </p>
+          </div>
+        )}
         <header className="mb-12">
           <h1 className="text-4xl font-bold mb-4">
-            Welcome to Your Multi-Tenant Next.js + Drupal Site
+            Welcome to Your Multi-Tenant Next.js + Drupal kSite
           </h1>
           <p className="text-xl text-gray-600">
             Site ID: <code className="bg-gray-100 px-2 py-1 rounded">{process.env.DRUPAL_SITE_ID}</code>
@@ -97,7 +140,7 @@ export default async function Page() {
                 <li>1. Configure Drupal connection in <code>.env.local</code></li>
                 <li>2. Install the Next.js module in Drupal</li>
                 <li>3. Create a &ldquo;Next Site&rdquo; entity in Drupal for: <code>{process.env.DRUPAL_SITE_ID}</code></li>
-                <li>4. Add <code>field_sites</code> reference to content types</li>
+                <li>4. Add <code>field_site</code> reference to content types</li>
                 <li>5. Assign content to this site</li>
               </ul>
             </div>

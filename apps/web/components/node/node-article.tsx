@@ -83,19 +83,19 @@ export function NodeArticle({ node }: NodeArticleProps) {
       </header>
 
       {/* Featured image */}
-      {node.field_image?.field_media_image && (
+      {node.field_image?.uri?.url && (
         <figure className="mb-8 -mx-4 md:mx-0">
           <Image
-            src={`${process.env.NEXT_PUBLIC_DRUPAL_BASE_URL}${node.field_image.field_media_image.uri.url}`}
-            width={node.field_image.field_media_image.resourceIdObjMeta?.width || 1200}
-            height={node.field_image.field_media_image.resourceIdObjMeta?.height || 630}
-            alt={node.field_image.field_media_image.resourceIdObjMeta?.alt || node.title}
+            src={`${process.env.NEXT_PUBLIC_DRUPAL_BASE_URL}${node.field_image.uri.url}`}
+            width={node.field_image.meta?.width || 1200}
+            height={node.field_image.meta?.height || 630}
+            alt={node.field_image.meta?.alt || node.title}
             className="w-full h-auto rounded-lg"
             priority
           />
-          {node.field_image.field_media_image.resourceIdObjMeta?.title && (
+          {node.field_image.meta?.title && (
             <figcaption className="mt-2 text-sm text-gray-600 text-center">
-              {node.field_image.field_media_image.resourceIdObjMeta.title}
+              {node.field_image.meta.title}
             </figcaption>
           )}
         </figure>

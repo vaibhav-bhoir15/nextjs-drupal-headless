@@ -10,6 +10,9 @@ coverage
 
 # next.js
 .next/
+.next-site-a/
+.next-site-b/
+.next-site-c/
 out/
 build
 .swc/

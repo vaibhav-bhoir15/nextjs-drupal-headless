@@ -1,16 +1,38 @@
 ## Getting Started
 
-First, run the development server:
+### Run a Single Site
 
 ```bash
-yarn dev
+# Default (uses DRUPAL_SITE_ID from .env.local)
+pnpm dev
+
+# Or run a specific site:
+pnpm dev:site-a  # Port 3000 - TechCorp Solutions
+pnpm dev:site-b  # Port 3001 - HealthCare Plus
+pnpm dev:site-c  # Port 3002 - Riverside University
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the corresponding URL in your browser:
+- Site A: [http://localhost:3000](http://localhost:3000)
+- Site B: [http://localhost:3001](http://localhost:3001)
+- Site C: [http://localhost:3002](http://localhost:3002)
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
+### Multi-Site Development
 
-To create [API routes](https://nextjs.org/docs/app/building-your-application/routing/router-handlers) add an `api/` directory to the `app/` directory with a `route.ts` file. For individual endpoints, create a subfolder in the `api` directory, like `api/hello/route.ts` would map to [http://localhost:3000/api/hello](http://localhost:3000/api/hello).
+To run multiple sites simultaneously, open separate terminal windows and run each command:
+
+```bash
+# Terminal 1 - TechCorp Solutions
+pnpm dev:site-a
+
+# Terminal 2 - HealthCare Plus
+pnpm dev:site-b
+
+# Terminal 3 - Riverside University
+pnpm dev:site-c
+```
+
+Each site uses its own build directory (`.next-site-a`, `.next-site-b`, `.next-site-c`) to avoid lock conflicts, allowing you to run all sites at the same time and compare them side-by-side during development.
 
 ## Learn More
 

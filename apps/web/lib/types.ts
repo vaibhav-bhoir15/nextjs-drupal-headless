@@ -11,16 +11,14 @@ export interface DrupalNodePage extends DrupalNode {
 
 export interface DrupalNodeArticle extends DrupalNode {
   field_image?: {
-    field_media_image?: {
-      uri: {
-        url: string
-      }
-      resourceIdObjMeta?: {
-        alt?: string
-        title?: string
-        width?: number
-        height?: number
-      }
+    uri: {
+      url: string
+    }
+    meta?: {
+      alt?: string
+      title?: string
+      width?: number
+      height?: number
     }
   }
   field_tags?: Array<{
@@ -44,19 +42,17 @@ export interface DrupalTextField {
   format?: string
 }
 
-export interface DrupalMediaImage {
+export interface DrupalFile {
   id: string
   type: string
-  field_media_image: {
-    uri: {
-      url: string
-    }
-    resourceIdObjMeta?: {
-      alt?: string
-      title?: string
-      width?: number
-      height?: number
-    }
+  uri: {
+    url: string
+  }
+  meta?: {
+    alt?: string
+    title?: string
+    width?: number
+    height?: number
   }
 }
 

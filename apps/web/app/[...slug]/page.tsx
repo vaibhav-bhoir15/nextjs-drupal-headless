@@ -1,6 +1,7 @@
 import { NodeArticle, NodePage } from "@/components/node"
 import { drupal } from "@/lib/drupal"
 import { getSiteFilterParams } from "@/lib/get-params"
+import { getMockNodeByPath, getMockPathSegments } from "@/lib/mock-data/index"
 import { type Metadata } from "next"
 import type { DrupalNode } from "next-drupal"
 import { notFound } from "next/navigation"
@@ -14,9 +15,20 @@ interface PageProps {
 /**
  * Generate static params for all pages in Drupal
  * This runs at build time to pre-render all pages
+ * Uses mock data when USE_MOCK_DATA=true
  */
 export async function generateStaticParams() {
+  const useMockData = process.env.USE_MOCK_DATA === "true"
+
   try {
+    if (useMockData) {
+      // Use mock data paths
+      const paths = getMockPathSegments()
+      return paths.map((path) => ({
+        slug: path.replace(/^\//, "").split("/"),
+      }))
+    }
+
     // Fetch path segments for all pages and articles
     const paths = await drupal.getResourceCollectionPathSegments(
       ["node--page", "node--article"],
@@ -38,13 +50,20 @@ export async function generateStaticParams() {
  * Generate metadata for SEO
  */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const useMockData = process.env.USE_MOCK_DATA === "true"
   const { slug } = await params
   const path = slug ? `/${slug.join("/")}` : "/"
 
   try {
-    const resource = await drupal.getResourceByPath<DrupalNode>(path, {
-      params: getSiteFilterParams(),
-    })
+    let resource: DrupalNode | null = null
+
+    if (useMockData) {
+      resource = getMockNodeByPath(path) as DrupalNode | null
+    } else {
+      resource = await drupal.getResourceByPath<DrupalNode>(path, {
+        params: getSiteFilterParams(),
+      }).catch(() => null)
+    }
 
     if (!resource) {
       return {
@@ -76,19 +95,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /**
  * Dynamic page component
  * Fetches and renders content from Drupal
+ * Uses mock data when USE_MOCK_DATA=true
  */
 export default async function Page({ params }: PageProps) {
+  const useMockData = process.env.USE_MOCK_DATA === "true"
   const { slug } = await params
   const path = slug ? `/${slug.join("/")}` : "/"
 
   try {
-    // Fetch the resource from Drupal
-    const resource = await drupal.getResourceByPath<DrupalNode>(path, {
-      params: {
-        include: "field_image,field_paragraphs",
-        filter: getSiteFilterParams().filter,
-      },
-    })
+    let resource: DrupalNode | null = null
+
+    if (useMockData) {
+      // Use mock data
+      resource = getMockNodeByPath(path) as DrupalNode | null
+    } else {
+      // Fetch the resource from Drupal
+      resource = await drupal.getResourceByPath<DrupalNode>(path, {
+        params: getSiteFilterParams(),
+      }).catch(async (error) => {
+        console.error('Error fetching page:', error)
+        return null
+      })
+    }
 
     if (!resource) {
       notFound()
@@ -97,10 +125,32 @@ export default async function Page({ params }: PageProps) {
     // Render different components based on content type
     switch (resource.type) {
       case "node--page":
-        return <NodePage node={resource} />
+        return (
+          <>
+            {useMockData && (
+              <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                <p className="text-sm text-yellow-700">
+                  <strong>🎨 Mock Data Mode:</strong> You&apos;re viewing sample content. Set USE_MOCK_DATA=false when Drupal is ready.
+                </p>
+              </div>
+            )}
+            <NodePage node={resource} />
+          </>
+        )
       
       case "node--article":
-        return <NodeArticle node={resource} />
+        return (
+          <>
+            {useMockData && (
+              <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                <p className="text-sm text-yellow-700">
+                  <strong>🎨 Mock Data Mode:</strong> You&apos;re viewing sample content. Set USE_MOCK_DATA=false when Drupal is ready.
+                </p>
+              </div>
+            )}
+            <NodeArticle node={resource} />
+          </>
+        )
       
       default:
         return (

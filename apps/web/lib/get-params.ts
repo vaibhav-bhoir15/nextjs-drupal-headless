@@ -13,7 +13,7 @@ import { getSiteId } from "./drupal"
 export function getSiteFilter(): [string, string] {
   const siteId = getSiteId()
   
-  return ["field_sites.meta.drupal_internal__target_id", siteId]
+  return ["field_site.name", siteId]
 }
 
 /**
@@ -28,10 +28,8 @@ export function getPageParams() {
     .addFilter(...getSiteFilter()) // Filter by site
     .addInclude([
       "field_image",
-      "field_image.field_media_image",
       "field_paragraphs",
       "field_paragraphs.field_image",
-      "field_paragraphs.field_image.field_media_image",
     ])
     .getQueryObject()
 }
@@ -49,7 +47,6 @@ export function getArticleParams() {
     .addInclude([
       "uid",
       "field_image",
-      "field_image.field_media_image",
       "field_tags",
       "field_category",
     ])
@@ -68,7 +65,6 @@ export function getArticlesParams(page = 0, limit = 10) {
     .addFilter(...getSiteFilter())
     .addInclude([
       "field_image",
-      "field_image.field_media_image",
       "field_tags",
     ])
     .addSort("created", "DESC")
@@ -114,7 +110,6 @@ export function getParagraphParams() {
   return params
     .addInclude([
       "field_image",
-      "field_image.field_media_image",
       "field_link",
       "field_items",
     ])
@@ -173,7 +168,7 @@ export function buildParams(config: {
  * Used for fetching content specific to the current site
  */
 export function getSiteFilterParams() {
-  return {
-    filter: getSiteFilter(),
-  }
+  const params = new DrupalJsonApiParams()
+  params.addFilter(...getSiteFilter())
+  return params.getQueryObject()
 }
